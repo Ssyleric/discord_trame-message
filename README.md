@@ -1,12 +1,12 @@
-# 🧰 Ultimate Updater avec envoi Discord
+# 🧰 Ultimate Updater with Discord sending
 
-Ce script met à jour automatiquement ton système et envoie un rapport complet sur Discord, y compris en pièce jointe, tout en respectant la limite des 2000 caractères pour le message.
+This script automatically updates your system and sends a complete report to Discord, including as an attachment, while respecting the limit of 2000 characters for the message.
 
 ---
 
 ## 📦 Installation
 
-### 1️⃣ Cloner ou télécharger le script
+### 1️⃣ Clone or download the script
 
 ```bash
 mkdir -p /home/scripts
@@ -15,7 +15,7 @@ wget https://raw.githubusercontent.com/Ssyleric/ultimate-updater/main/update.sh
 chmod +x update.sh
 ```
 
-### 2️⃣ Installer les dépendances
+### 2️⃣ Install the dependencies
 
 ```bash
 apt update -y && apt install -y jq curl
@@ -23,25 +23,25 @@ apt update -y && apt install -y jq curl
 
 ---
 
-## 🔧 Configuration de l'envoi Discord
+## 🔧 Discord sending configuration
 
-Dans ton script `update.sh`, ajoute ou modifie la section suivante **à la fin** pour utiliser la méthode standard **jq + pièce jointe** :
+In your `update.sh` script, add or modify the following section **at the end** to use the standard method **jq + attachment**:
 
 ```bash
-# Envoi du log complet vers Discord (méthode standard jq + pièce jointe)
+# Sending of the complete log to Discord (standard method jq + attachment)
 WEBHOOK="https://discord.com/api/webhooks/TON_WEBHOOK_ICI"
 LOG_PATH="/var/log/ultimate-updater.log"
 
 HEADER="🧰 Rapport update.sh – $(hostname) — $(date '+%Y-%m-%d %H:%M')"
 MAXLEN=2000
 
-# Bloc de code Markdown (vraies nouvelles lignes)
+# Markdown code block (real new lines)
 PREFIX="$HEADER
 
 \`\`\`"
 SUFFIX="\`\`\`"
 
-# On lit un extrait raisonnable du log (évite les énormes fichiers)
+# We read a reasonable extract of the log (avoids huge files)
 RAW_LOG="$(tail -n 500 "$LOG_PATH" 2>/dev/null || true)"
 
 ENCODED=""
@@ -56,27 +56,27 @@ done <<< "$RAW_LOG"
 FINAL_MESSAGE=$(printf "%s\n%s\n%s\n" "$PREFIX" "$FINAL_ENCODED" "$SUFFIX")
 PAYLOAD_JSON="$(printf "%s" "$FINAL_MESSAGE" | jq -Rs '{content: .}')"
 
-# Envoi : contenu + fichier joint
+# Sending: content + attached file
 curl -s -X POST "$WEBHOOK"   --form-string "payload_json=${PAYLOAD_JSON}"   -F "file=@${LOG_PATH};type=text/plain" >/dev/null
 ```
 
 ---
 
-## 🚀 Utilisation
+## 🚀 Usage
 
-### Exécuter manuellement
+### Run manually
 
 ```bash
 bash /home/scripts/update.sh
 ```
 
-### Automatiser avec `cron`
+### Automate with `cron`
 
 ```bash
 crontab -e
 ```
 
-Ajoute la ligne suivante pour exécuter chaque jour à 4h du matin :
+Add the following line to run every day at 4:00 in the morning:
 
 ```bash
 0 4 * * * /home/scripts/update.sh
@@ -84,17 +84,17 @@ Ajoute la ligne suivante pour exécuter chaque jour à 4h du matin :
 
 ---
 
-## 📜 Notes importantes
+## 📜 Important notes
 
-- ✅ Méthode **100% compatible Discord** (respecte la limite de **2000 caractères** par message)
-- 📎 Envoie **un fichier joint** avec le rapport complet
-- 📝 Utilise `jq -Rs` pour conserver les retours à la ligne
-- 📌 Dépendances : `jq` et `curl`
-- 📂 Log complet enregistré dans `/var/log/ultimate-updater.log`
+- ✅ **100% Discord-compatible** method (respects the limit of **2000 characters** per message)
+- 📎 Sends **an attached file** with the complete report
+- 📝 Uses `jq -Rs` to keep the line breaks
+- 📌 Dependencies: `jq` and `curl`
+- 📂 Complete log saved in `/var/log/ultimate-updater.log`
 
 ---
 
-## 📖 Exemple de sortie sur Discord
+## 📖 Example of Discord output
 
 ```
 🧰 Rapport update.sh – pve-server — 2025-08-15 11:45
@@ -103,4 +103,4 @@ Ajoute la ligne suivante pour exécuter chaque jour à 4h du matin :
 [Info] Mise à jour terminée avec succès.
 ```
 
-Pièce jointe : **ultimate-updater.log** (log complet)
+Attachment: **ultimate-updater.log** (complete log)
